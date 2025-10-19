@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import TodoContext, { TodoContextProdider } from "./Contexts/TodoContext"
+
 
 
 function App() {
@@ -21,6 +22,14 @@ function App() {
     setTodos((prev)=> prev.map)
   }
 
+  useEffect(()=>{
+    const todos = JSON.parse(localStorage.getItem("todos"))
+    if(todos && todos.length >0 ) setTodos(todos)
+  },[])
+
+  useEffect(()=>{
+    localStorage.setItem("todos" , JSON.stringify(todos))
+  },[todos])
   return (
 <TodoProvider value={{todos, addTodo, updateTodo, removeTodo, toggleComplete}} >
    <div className="bg-[#172842] min-h-screen py-8">
