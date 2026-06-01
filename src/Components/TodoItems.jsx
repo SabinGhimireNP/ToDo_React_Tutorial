@@ -10,16 +10,33 @@ function TodoItem({ todo }) {
      const editTodo = async () => {
          try {
             await UpdateText(todoMsg)
-            // updateTodo(todo.id, { ...todo, text: todoMsg, todo: todoMsg })
+            updateTodo(todo.id, { ...todo, text: todoMsg, todo: todoMsg })
             setIsTodoEditable(false)
          } catch (error) {
                 console.error("Error when Updating Text in DB", error)
+         }
+     }
+
+     const deleteTodo = async (id) => {
+         try {
+            await deleteTask(id)
+            removeTodo(id)
+         } catch (error) {
+                console.error("Error when deleting Task in DB", error)
          }
      }
             
     async function UpdateCompleted() {
         try {
             await axios.patch(`http://localhost:3001/api/v1/post/content/${todo.id}`, { completed: !todo.completed })
+        } catch (error) {
+            console.error("Error during db update: C", error)
+        }
+    }
+
+    async function deleteTask(id) {
+        try {
+            await axios.delete(`http://localhost:3001/api/v1/post/content/${id}`)
         } catch (error) {
             console.error("Error during db update: C", error)
         }
@@ -77,7 +94,7 @@ function TodoItem({ todo }) {
             {/* Delete Todo Button */}
             <button
                 className="inline-flex w-8 h-8 rounded-lg text-sm border border-black/10 justify-center items-center bg-gray-50 hover:bg-gray-100 shrink-0"
-                onClick={() => removeTodo(todo.id)}
+                onClick={() => deleteTodo(todo.id)}
             >
                 ❌
             </button>
