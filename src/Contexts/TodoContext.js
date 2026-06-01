@@ -4,11 +4,11 @@ export  const TodoContext = createContext({
   todos: [
     {
       id: 1,
-      todo: "message",
+      text: "message",
       completed: false,
     },
   ],
-  updateTodo: (id, todo) => {},
+  updateTodo: (id, text) => {},
   addTodo: (todo) => {},
   removeTodo: (id) => {},
   toggleComplete: (id) => {},

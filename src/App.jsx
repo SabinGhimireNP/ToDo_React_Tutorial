@@ -4,10 +4,37 @@ import { TodoForm, TodoItem } from "./Components"
 import axios from 'axios'
 
 function App() {
+  
+  async function AddTodo(task) {
+    console.log("Adding Todo: ", task)
+    try {
+      const base = import.meta.env.VITE_API_URL ?? "http://localhost:3001"
+      const payload = {
+        text: task.text ?? task.todo ?? "",
+        completed: !!task.completed,
+      }
+
+      const res = await axios.post(`${base}/api/v1/post/content`, payload)
+      const created = res?.data?.data ?? res?.data ?? {}
+      const normalized = {
+        id: created?._id ?? created?.id ?? Date.now(),
+        text: created?.text ?? payload.text,
+        completed: !!(created?.completed ?? payload.completed),
+      }
+
+      setTodos((prev) => [...prev, normalized])
+      return normalized
+  
+    } catch (error) {
+      console.error("Error during adding the todo", error)
+      throw error
+    }
+  }
+
   const [todos, setTodos] = useState([])
 
-  const addTodo = (todo)=>{
- setTodos((prev)=> [...prev, {id:Date.now(),...todo}])
+  const addTodo = async (todo) => {
+    return AddTodo(todo)
   }
   const updateTodo = (id,todo)=>{
  setTodos((prev)=> prev.map((prevTodo)=> prevTodo.id === id ? todo : prevTodo))
@@ -27,13 +54,21 @@ setTodos((prev) => prev.filter((todo) => todo.id !== id))
 
   const getdata = async () => {
        try {
-      const res = await axios.get("http://localhost:3001/api/v1/post/content");
-      const TodoData =res?.data?.data;
+      const base = import.meta.env.VITE_API_URL ?? "http://localhost:3001"
+      const res = await axios.get(`${base}/api/v1/post/content`)
+      const TodoData = res?.data?.data ?? res?.data ?? []
+      const mapped = Array.isArray(TodoData)
+        ? TodoData.map((todo) => ({
+            id: todo?._id ?? todo?.id ?? Date.now(),
+            text: todo?.text ?? todo?.todo ?? "",
+            completed: !!todo?.completed,
+          }))
+        : []
       
-      setTodos(TodoData)
+      setTodos(mapped)
 
       } catch (error) {
-        throw ("Error during todo fetching", error)
+        console.error("Error during todo fetching", error)
       }
    }
 

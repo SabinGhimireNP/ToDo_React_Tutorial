@@ -5,12 +5,12 @@ import axios from 'axios';
 function TodoItem({ todo }) {
     const {updateTodo, removeTodo, toggleComplete}= useTodo()
     const [isTodoEditable, setIsTodoEditable] = useState(false)
-    const [todoMsg, setTodoMsg] = useState(todo.text ?? todo.todo ?? "")
+    const [todoMsg, setTodoMsg] = useState(todo.text ?? "")
 
      const editTodo = async () => {
          try {
             await UpdateText(todoMsg)
-            updateTodo(todo.id, { ...todo, text: todoMsg, todo: todoMsg })
+            updateTodo(todo.id, { ...todo, text: todoMsg})
             setIsTodoEditable(false)
          } catch (error) {
                 console.error("Error when Updating Text in DB", error)
@@ -28,7 +28,7 @@ function TodoItem({ todo }) {
             
     async function UpdateCompleted() {
         try {
-            await axios.patch(`http://localhost:3001/api/v1/post/content/${todo.id}`, { completed: !todo.completed })
+            await axios.patch(`${import.meta.env.VITE_API_UR}/api/v1/post/content/${todo.id}`, { completed: !todo.completed })
         } catch (error) {
             console.error("Error during db update: C", error)
         }
@@ -36,7 +36,7 @@ function TodoItem({ todo }) {
 
     async function deleteTask(id) {
         try {
-            await axios.delete(`http://localhost:3001/api/v1/post/content/${id}`)
+            await axios.delete(`${import.meta.env.VITE_API_UR}/api/v1/post/content/${id}`)
         } catch (error) {
             console.error("Error during db update: C", error)
         }
@@ -44,7 +44,7 @@ function TodoItem({ todo }) {
 
     async function UpdateText(text) {
         try {
-            await axios.patch(`http://localhost:3001/api/v1/post/content/${todo.id}`, { text })
+            await axios.patch(`${import.meta.env.VITE_API_UR}/api/v1/post/content/${todo.id}`, { text })
         } catch (error) {
             console.error("Error during db update: Text", error)
             throw error

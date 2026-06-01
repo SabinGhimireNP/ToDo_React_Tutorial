@@ -4,14 +4,19 @@ import { TodoContext, TodoProvider, useTodo } from '../Contexts/TodoContext';
 
 
 function TodoForm() {
-const [todo, setTodo] = useState("")    
+const [text, setTodo] = useState("")    
 const {addTodo} = useTodo()
-const add= (e)=>{ 
-    e.preventDefault()
-    if(!todo) return
 
-    addTodo({ todo , completed:false})
-    setTodo("")
+const add= async (e)=>{ 
+    e.preventDefault()
+    if(!text) return
+
+    try {
+        await addTodo({ text , completed:false})
+        setTodo("")
+    } catch (error) {
+        console.error("Unable to add todo", error)
+    }
 }
 
     return (
@@ -20,7 +25,7 @@ const add= (e)=>{
                 type="text"
                 placeholder="Write Todo..."
                 className="w-full border border-black/10 rounded-l-lg px-3 outline-none duration-150 bg-white/20 py-1.5"
-                value={todo}
+                value={text}
                 onChange={(e)=> setTodo(e.target.value)}
             />
             <button type="submit" className="rounded-r-lg px-3 py-1 bg-green-600 text-white shrink-0">
