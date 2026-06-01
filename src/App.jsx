@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { TodoContext, TodoProvider, useTodo } from "./Contexts/TodoContext"
 import { TodoForm, TodoItem } from "./Components"
+import axios from 'axios'
 
 function App() {
   const [todos, setTodos] = useState([])
@@ -23,14 +24,25 @@ setTodos((prev) => prev.filter((todo) => todo.id !== id))
         completed: !prevTodo.completed } : prevTodo))
   }
 
-  useEffect(()=>{
-    const todos = JSON.parse(localStorage.getItem("todos"))
-    if(todos && todos.length >0 ) setTodos(todos)
-  },[])
+
+  const getdata = async () => {
+       try {
+      const res = await axios.get("http://localhost:3001/api/v1/post/content");
+      const TodoData =res?.data?.data;
+      console.log("Data", TodoData)
+      
+      setTodos(TodoData)
+
+      } catch (error) {
+        throw ("Error during todo fetching", error)
+      }
+   }
+
 
   useEffect(()=>{
-    localStorage.setItem("todos" , JSON.stringify(todos))
-  },[todos])
+    getdata();
+  },[])
+
   return (
 <TodoProvider value={{todos, addTodo, updateTodo, removeTodo, toggleComplete}} >
    <div className="bg-[#172842] min-h-screen py-8">
