@@ -29,7 +29,6 @@ setTodos((prev) => prev.filter((todo) => todo.id !== id))
        try {
       const res = await axios.get("http://localhost:3001/api/v1/post/content");
       const TodoData =res?.data?.data;
-      console.log("Data", TodoData)
       
       setTodos(TodoData)
 

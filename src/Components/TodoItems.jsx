@@ -1,17 +1,42 @@
 import { useState} from 'react'
 import { useTodo } from '../Contexts/TodoContext';
+import axios from 'axios';
 
 function TodoItem({ todo }) {
     const {updateTodo, removeTodo, toggleComplete}= useTodo()
     const [isTodoEditable, setIsTodoEditable] = useState(false)
-    const [todoMsg, setTodoMsg] = useState(todo.todo)
+    const [todoMsg, setTodoMsg] = useState(todo.text ?? todo.todo ?? "")
 
-    const editTodo =()=>{
-        updateTodo(todo.id,{...todo, todo:todoMsg})
-        setIsTodoEditable(false)
+     const editTodo = async () => {
+         try {
+            await UpdateText(todoMsg)
+            // updateTodo(todo.id, { ...todo, text: todoMsg, todo: todoMsg })
+            setIsTodoEditable(false)
+         } catch (error) {
+                console.error("Error when Updating Text in DB", error)
+         }
+     }
+            
+    async function UpdateCompleted() {
+        try {
+            await axios.patch(`http://localhost:3001/api/v1/post/content/${todo.id}`, { completed: !todo.completed })
+        } catch (error) {
+            console.error("Error during db update: C", error)
+        }
     }
-    const toggleCompleted = ()=>{
-         toggleComplete(todo.id, )
+
+    async function UpdateText(text) {
+        try {
+            await axios.patch(`http://localhost:3001/api/v1/post/content/${todo.id}`, { text })
+        } catch (error) {
+            console.error("Error during db update: Text", error)
+            throw error
+        }
+    }
+
+    const toggleCompleted = async () => {
+        toggleComplete(todo.id)
+        await UpdateCompleted()
     }
 
     return (
@@ -29,7 +54,7 @@ function TodoItem({ todo }) {
             <input
                 type="text"
                 className={`border outline-none w-full bg-transparent rounded-lg ${
-                    isTodoEditable ? "border-black/10 px-2" : "border-transparent"
+                    isTodoEditable ? "border-black/10 px-2 bg-gray-100" : "border-transparent"
                 } ${todo.completed ? "line-through" : ""}`}
                 value={todoMsg}
                 onChange={(e) => setTodoMsg(e.target.value)}
